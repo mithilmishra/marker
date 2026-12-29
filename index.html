@@ -1,1 +1,218 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>marker</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><style>html{background:#000}</style></head><body></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sealed</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23ff9a4d' stroke-width='3'/%3E%3Cpath d='M16 2v28' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E">
+<!-- Looking in here, Winston? Good instinct, wrong room. The film is encrypted and only your three answers make the key. Everything you need is in the video. -->
+<style>
+@font-face{font-family:Plex;src:url(plex-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Plex;src:url(plex-500.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{--bone:#eadfc9;--ash:#a1977f;--line:#4a453b;--ember:#ff9a4d}
+*{box-sizing:border-box;min-width:0}
+html{background:#000;color:var(--bone);-webkit-text-size-adjust:100%}
+body{margin:0;font:400 17px/1.6 Plex,ui-monospace,Menlo,Consolas,monospace;overflow-x:clip;min-height:100svh}
+main{max-width:1180px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(72px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+#seal{display:block;width:min(100%,58svh);margin:0 auto 10px;aspect-ratio:1;border:0;padding:0;background:none;position:relative;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y;border-radius:50%;cursor:default}
+#seal.ready{cursor:pointer;touch-action:none}
+#seal canvas{display:block;width:100%;height:100%;pointer-events:none}
+#seal:focus-visible{outline:2px solid var(--ember);outline-offset:-6px}
+h1{font-weight:500;font-size:clamp(25px,6.6vw,38px);line-height:1.2;margin:14px 0 14px;letter-spacing:-.01em;min-height:1.2em}
+p{margin:0 0 14px;max-width:62ch}
+.cur::after{content:"";display:inline-block;width:.56em;height:1.02em;margin-left:.08em;vertical-align:-.16em;background:currentColor}
+section{margin:44px 0 0}
+h2{font-weight:500;font-size:21px;line-height:1.3;margin:0 0 8px}
+form{margin:18px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:end;max-width:560px}
+label{grid-column:1/-1;color:var(--ash);margin-bottom:2px}
+input{font:inherit;color:var(--bone);background:none;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:9px 0 8px;width:100%;height:48px;caret-color:var(--ember);outline:0}
+input:focus{border-color:var(--bone)}
+button{font:inherit;color:inherit}
+.go,.quiet{background:none;border:0;border-radius:0;cursor:pointer;min-height:48px;padding:0 2px}
+.go{border-bottom:2px solid var(--bone);font-weight:500}
+.go:hover,.quiet:hover{color:var(--ember)}
+.go:hover{border-color:var(--ember)}
+.quiet{color:var(--ash);text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--line)}
+:is(.go,.quiet,a):focus-visible{outline:2px solid var(--ember);outline-offset:4px}
+.say{min-height:1.6em;margin:10px 0 0}
+.hints{list-style:none;margin:6px 0 0;padding:0;max-width:62ch;color:var(--ash)}
+.hints li{padding:0 0 8px}
+.signal{display:flex;align-items:center;gap:12px;margin:18px 0 4px;max-width:62ch}
+.signal i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--ember)}
+.signal.gone i{background:none;box-shadow:inset 0 0 0 2px var(--ash)}
+.open h2{color:var(--ember)}
+#ready{font-size:clamp(19px,5.2vw,24px);line-height:1.45;margin:16px 0 0}
+#film{position:fixed;inset:0;background:#000;z-index:9;display:grid;place-items:center;opacity:0;transition:opacity .7s}
+#film.on{opacity:1}
+#film video{width:100%;height:100%;object-fit:contain;background:#000}
+#end p{font-size:19px}
+#end p:first-child{font-size:clamp(25px,6.6vw,38px);font-weight:500;line-height:1.2;margin-bottom:18px}
+[hidden]{display:none!important}
+@media(min-width:900px){
+ main{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:64px;padding-left:48px;padding-right:48px}
+ #seal{position:sticky;top:calc(50svh - min(27vw,44svh,310px));width:min(100%,88svh);margin:0}
+ .text{padding:max(9svh,40px) 0 0}
+}
+@media(prefers-reduced-motion:no-preference){.cur::after{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}.signal i{animation:s 1.4s ease-in-out infinite}.signal.gone i{animation:none}@keyframes s{50%{opacity:.35}}}
+</style>
+</head>
+<body>
+<main>
+<button id="seal" type="button" aria-label="The seal" disabled><canvas width="1500" height="1500"></canvas></button>
+<div class="text">
+<h1 id="hello" class="cur">&nbsp;</h1>
+<div id="intro"></div>
+<div id="locks"></div>
+<p id="ready" role="status" hidden></p>
+<div id="end" hidden></div>
+</div>
+</main>
+<div id="film" hidden></div>
+<noscript><p style="padding:22px">This seal needs JavaScript to open.</p></noscript>
+<script>
+{
+const T={"name":"Winston","intro":["The video wasn't your present. It was the way in.","Your present is behind this seal. Three things open it, and you already have all three."],"ready":"That's all three. Turn the sound up, put your thumb on the seal and hold it there.","locks":[{"title":"The sound","riddle":"When the picture goes dark, something keeps hissing. Don't listen to it. Look at it.","ask":"What does the word mean?","hints":["Sound can be drawn. Time runs to the right, pitch runs up.","Open the video in Audacity, or in any spectrogram app or site, and look at the last ten seconds.","It's one Latin word, eleven letters, and it begins with IUS. Look up what it means in English."]},{"title":"The place","riddle":"The file remembers where it was made. You've seen the house that stands there.","ask":"What is the house called?","hints":["Photos and videos carry notes about themselves. One of them is a place on a map.","On an iPhone, open the video in Photos and swipe up. On a computer, any metadata viewer shows it.","40.7053 N, 74.0083 W. In the films it's a hotel."]},{"title":"The light","riddle":"At the very end the cursor isn't waiting for anyone. It's talking.","ask":"What does it say?","hints":["Short and long.","It's Morse code. Slow the video down and write down every blink.","Seven letters. We built robots under that name."]}]}, V={"rounds":250000,"salt":["fvtVRQbx27VrMgdblnJLIA==","XkjogfR5a1LpwsxNBIO59w==","HtO5gcnuB+m0xbjVq+9cCg=="],"wraps":[[["83IFJkMyC+WuOZVP","MMHdzzK7aTji5/BPqY6w0P11+MIdJr0kbU/AQrA27fY7YuKnwx37yq48hEEYzmve"],["UbH03hl2ldFSYTkn","pzcDLCqPn+PJ05eUdhhYkXgcB6HKGwfTxp/hzd5IMbXa5N4dDIELq1wE9/8QL9sx"],["Z8MFR331IxIzfC+K","ZSB3kzueGMOixQuLgsoipVGVZjNrXZGrcFluBDwUc3JxTklNOT6Gs4hHzPLALjOs"],["MOq75SY7F+gnoAnc","1qjuacnldm9hQnbE3ysKCNNuMfSI9k0edyT2hjh09A46rCZUMilzg48o4igkOdTE"],["RIbjUaz1gaq/xjrM","jRITnQ0YhP8rYDRcfsS6vfD4WuspwMZlRbG/sC++Kzz1Hq3MzON0Rf3GO9LYaGcm"],["uWyRgkuXNHSMQqhg","T4Ifqf/rA1oCc6qhPEGv0VcPc2XgtTfPzltOUEkdMBqsVpUwLyjR7jyJK6Xy0ytY"],["nhIXfbsnhQzJ7o4w","i/2xeJiIUCjTzKars9zuY+iuiiwuO3+tjRWixlscRUfjGC/+mBc55ZkviTAkZowR"],["THCAwTMXAlTn7oqW","qWQZktoLwBE39eYIFUUEQRDdi48g54QYq4IiOR9wlmtJ9pFk3uxm4ctdG3Zwcwzm"],["BPyTb42odu8fUHle","e6uZqC2hzqoyzjwzP9JrD26DgLC3aTeRNXPFf2lBwQQ00iQWQIssToZwfqGpAEiU"],["QdUzuiwzjkGtCrOT","NmapT5rAO6L3jguIKFpq+BCm5Ja0z/hzSY5q79HHgU6u3BDCdMHMH8UglkNtSr5/"],["9jFarFYydm+rLPJm","pen05W/zB4LLdKHELGIN36QVf930AUNVKU1LNRGWk1BHFfiVrMN5o3E/CwYegFWW"]],[["RmyY2fHVzyseKkWt","uVGmkZZBn2NnSIG9xfOR5qNAInoPWgrhG6I67b3aZZVEpJ8wu7LTFNH31oZUXLBs"],["OI3YAVElp909tICX","cfhBFLFwjJ4QCg8N8XTytdfIRe6dkzvXp5MsQCGBkGXS61KphdnyYrI/BlXsNZcm"],["s1rblxoKRgzCU14g","ZKt0rs78KtmBKI8bBZIO2nRRp/zn4/d2iKfnTrUPeA886SF2GUvjrtAjlQMsPuwZ"],["D6Yuvsq1bwf7fB0P","1olVwskU9+g0eqhFJQrq4nJO+/+PTNSZumPHjY9TwgEyHty1m/UBKsvGsniNdxNC"],["RWvCrb3qTCi+Qyfq","brBM/ijS/TOvNVXCa2ktOEc2/NBWW/BPKrA0Ed1vgGSAhkoC2iMjOLLtU2gC4wCV"],["kYEARm1KHMoZ34tF","LuxdqPWROXpfc6wo06r/iMACkPe0RKjqINCXg94SHKOsSxLuLn8kCs6ud3bpIOmr"],["UDgXLMfu2romk7lE","ach73MIynJLB2VaXL3KR/WsVmB96FMHK0T7k6CUtubOlt3ii1h896NuZQYtIesnO"],["PwCowdoWd4AZ71Sb","K+YvHkp59DgBfBodVLVl4YWqBD3bap6jYMOaDtu5SSy8G+GUGc2isKCr17E182Df"],["qONq5TL8ZEL7uFwI","yVlwfxBPmDWyplWnUdqtczmsyv1qu3zvuqOJwplEMFaOcI9wFchVqHSmKpnMoCQn"],["2pYdM3y9ZMmmt+2e","nvrDDQrcQLm789fuCqyehI9YB6CryWdp8eYnMUN8KRn1vZ0HUZ6demhanWTzWksB"],["Qjisf9cfV3NIZduR","pBhoiMLNUZeTwvY0uMRSFRAeA55bgKBVTckYrvkeLlcoTTKzPNm+Iem4kAsjW1l+"],["upJ+riX/ueUNfUTg","BJGb52ilvwI8NOeDlIG0U9dgNal/9YYILqeKQDrnD9xe7uIcFAuDlp4TrWAVOFg8"],["CogSo6FxKNLrxn3B","tCB5KDlB9WdFeqkOy24cuKJbLOyDlLt/wZEIxwrF2OQpR3FqpEGlL3mzW8aNEYY+"],["kfcHDaeZIc1CxJtx","37xWnrRpcD5Qrc2HHgXEkge/7VotKSKYkr07seNwJm7txHsiW/yjy+ToZDBJ6/EI"],["ZFjuy+w8f4giGosf","F7ZqBrf3fGpMLpUOmNRbtgXrBVMpq4C4e8fMKjD8iqnsHvCmjOEKqJ1iaeO7ppkp"],["JblC9zR3VnxvvGSo","jasoTTEvM7Ef7n5Rh/LPflW/F6Qhv3E21sMJ6ITOZPDBsj2wUwfVuJ+eaxUwlCfY"],["fcJ9Xo3vCqtNdJ86","eFD/yw+JJ7+9993CYQwOuIabCVW5hmZxSsC/q0D5ENcrBveHUsHa5xh9E4bZm1AD"],["Zh6Q832QXc5gcp91","VUw0MfOBh3wKD3xvDiyn4zJrpJlJ3NXaGmRcKJVkyG7bQMBq3TPbQzSeqiyKjpPX"],["Dp0EZe8Rv/atu4RM","BNeMLtHVP6N+jPLT8MyFu2YjqFYNs8aprWKiJN6geSJXaRqApyhdf1oUGjOjBSA2"],["8kkUEtw7u4eQdIvv","ev/uP7ugwEjRv8AUuvrlFT4UiMpWSjNnntCiExO/vf2OjxeiCjezOtqDz/cuRz4k"],["FbRvG1aZo4eeI+kq","NcVv2K8TiBWBq0l4w15s2Ad82Eb+NUhPid2e4l/z/kjhmNcNoVvyZ87IdccSNH5K"],["YbqEenVh1LKZFoL+","pURJktB0SdxAvzNPVgMofNnFhB3OMHgB24BYkOA4vnYspo54BZG6utA5Y45AxlyU"]],[["dQcivVfKSGg0gsru","1QeY9YlpXHIeRzSFmngDwekZWKWC8GboIEwQwCH2iJwNfGEhR7JN4wkY8izhLJKs"],["sJ06UoOzrSzFVd79","SR/3LsM12TYDNuNtaZNE8U3oh/QR6i6KtHZ/ZCnpiNLH32mE6vezuF6EAgDXgNeE"],["8pzalIhIsMK+8w6Q","yaQAeGBrNYOpBzU35YoyNJXUUg8MefiAT1ORUQ8Km7uvz/H7LgG/0vG27K7DcYqv"],["Uxrh9ymNddwvh5rS","cX4ooT42ZpHouFb7VC7HHex8Nxox8IwSVreie1o6DGvfPfa80a+Ax4EfNmp7P5Q/"],["aZmWVb20dVY83clW","c9W0ICDjJnLAuNkf/a+X2a/yD1Z+Nlx1w9nx+Eta4u9qACRqaaP0wt6KdKY9viHA"],["SWsA47SmdWkWkNXu","OI+P8ALKrCV9mQDbmeiUft1QfDGqw7PGT5c2WRt3UkhIKG9Mteu2opCEw4uZ13gv"]]],"nudges":[[["oR+jJfCElSdPGxMI","aueN2DKjrsNDKR1SPaJzSHj1Fur/F15tGl/hmRU7F9PAcTio4udOI3f98ilWnMTwNfM43w=="],["W5DOq8wNFFoFqK16","NFgFq/CC4Bpz3+3jg7+W+rQgP8NARQ07oG4L1K1uPjftlFNs+jfDZ+uh2dORoQnKIqsV9w=="],["1Qn/dYYsYkukrSC9","0oII1OEx+qX7rwSG/kG7uPV57wC+7DYhNX2DVeAsORW5ZbIQCuUU48Hjb6dkQsSioF0ofovmYAE="],["PPFdVDLfpwgUkHcx","J+PGU+PrDkh2SeD5XHsOm0eqKjC+dHz2REbh+JYqE9jOiwjNRXvaBhMevvrk/Q0eS0wwwQ=="],["+wcI6gIEK8wdMtsK","fhKP7csm5SnvCs7ozDHCq+2R/PzROS41eFEnKOMeW9FWzhSFtgPZBmgPFMV/r9KIKRWUAOs70fA="],["CI5WxrXIoFQwBjM7","Y6m4DbmrxG/Mse17EKZ7LCM0pI9WaJk6JbpwU2xMVoEMCGHvwD8XHFT0fHX9ETgqdPK0qQ=="],["Jl5616u2c/oNruoe","preI7de5QBe5bLB9xQ4EjQD8pxPOwyefJSlm/anCP22Cb3/Senr7Dfa9YPkBBDtuL3Sv0A=="],["QoIMB2MTUT5NC7ls","9KZTVy73CEPsFmFKLBzPKmIjnEAhSbZn4OyO0dpZZE+KzmqAvf9f6mV02Hn8OtRk+weR1A=="],["+VK/GRzwlBrcrm8h","JAVk3xv1P/N8rfHZt+AriRXN93STYNJ72wv0ZUsTOgbsUv0cKvT5hnu5PTGmfDiBU+5+KDbq7+I="],["kMYuSzmLfvWiCL8d","OfC7qqmr8x8UueDlDH5umGJit0KS0GskuY+2bebqmv6zK7Ank4Uw/5wKYyQYuUun6mzY0A=="],["kqCw7UApnktBV4aa","U/sQNyDW9f727KVG/9hgj5PGthDt44u0jX7Np58hO+6M9U8ClabFrbdM5yUphlr8AFWohvGo23k="],["2M6gIhh6wGivrxnT","DicFI4/RUFKcBSgjFbm4ZjRt9wxqutKseCb2lNz7Qkj/O0xML6E36Frm5V2PWY2xJ7gD4w=="],["rVQcDyN8B+KTiJwc","7e7wZIeCA6Uu78ty33Ngem7bXau23biLaofFzOmvyw3W3ysEcPWmLF1C3hEoxEez89LynmbEKAE="],["ekid2+SRcz4DG2M4","cqfOfpTr/abd19DE4uYcX0I4KeSd8Y/baVHFvaSQbAy8TGGLpONmsJE2gKoZ0XYloP6LKOxJ52w="],["4PgaipNYSzFklae7","0XhykoZiX0Ajj/Z4UZA5dSJf36PD+jWO8yTJPanm/CaCFky2PProalQx68gdZ+NC1lp0gQ=="],["uRfAbqgMjnS4d3iX","OeS5UdI8dn8CwY2cQydVJY5m1k8JfuYGDDRI5S2sSKW7mobKTsgrEnTz0xlSrZC/mDGJDw=="],["fygqvzVd5hCC5c5r","NcGLgZw6WWjoBOyZFLW1+OpxXlCVTMR9cSs4AiAP1TufOpDn43vG7LVuOOvxdhGGbujZbNZYKjI="],["I/LY3kLuEw95DFzZ","S5zJjoLgKKmmyvA0acdM6oSJYMnv1ag/+ugrCxi+cEpKMxsBha4dQM/p3RJDrpSf1gbgiA=="],["9PU//IaSiLFm66TE","4Q14W8h87Yf48Uhv5mmfBGq8aSAfhdmrTHtZFhQDdm9fPZIGcj6AFUbpNNvpHRL0j24QiEArnoE="]],[["lub7ihW1rZwT5+ps","SfKshm0IM+rQQKY+UuFloUtmug24E4JXYadKRlYSnlnwx2b2d3KDDr2QAUgimbmnKi2HPqrVRTL6Lw=="],["wuDaSzeP+fPD8KdE","PUU3A4FqaJ8+rOgeg2rxAOJRgHsjEQUzgqpkhg08QySJFzUlz97m9g=="],["2N4m/NokvZrisYhs","O5pP9z1zKr0EU/a2BCjKSxylcsnAKoLL5yXdO7//JwrMdOIuRFrZo9JXH0DY+mhP7yxC2IRqw6ahuA=="],["f3L2GLIezMzrsQfh","KUuG0cB/kVpjWnMMxa+mx2v9ny8uBIDi+gQ3Q5z+eZWmNs/JvfVZtMEnDCodoNg/27zwzqaGg6o1QA=="],["bUeLHNrN/nA2oJrq","CVG4D1i6EqWO/tA62s2GQ0zxVjURqKceMpAw2jByFmlvi3x8uCagRg=="],["lFT9zDG8s9QarCoq","bEwMi/fLYgLITolpwpxZLTdNYuO2visSLMRBNnaPJuAk68/g7fHOjrnaGhHcQIypfP1DlMADm5XQ0w=="],["H6DV4auqBL2b+CO5","Fb9G+tJQ8E882yvF+qB97Oejhmuxe9TVbXNS67nLgeqK6Ne4Q/JerQ=="],["MgZWsuJC1UrIsfSk","4mQlfHZqf1ogkpUhKtqk629UKrtUvfIynOu8z8HRdtUaZitFHrqeMs2az+uiBZGOdcZKlSc="],["CriSfTWlFYtT/sEC","YO70nqWg4AB4HpOys9utxm/1m3KV6tmWxtzFcSRVsHM+wf81UU+86g=="],["MSb083Q/GKaWHvX5","pDWpyUEqSihz6MRqBHxKgeJE97jqxdmc+ae2PsEBtUEXth2Kb4gYsgFrUCKIZqMKIXj0htU="],["j/9zgNjqdE+w4AsP","ybzOKoELbsvnmF2+IGIt+ueLWuDNG0nfRXL8XaKJtA=="],["zfR8JSO+dV/3OU5a","Q6Oq8UwWNUBQ8+xMa42824+hi8IZ46AEz0Q9wJt37h6PSiSOxdEDqwvMD7qWVYekzDiqT/Qromn9sA=="],["5TCB3mXNppIb/TI2","EVzEETR5DM2fsgIkUtKDcu0MdPNeq9FJXaZ458eaUOGxUZgOTjs7QX8mfkp2jKFoAfGRU8KeMFATtw=="],["jXoQBNY44H0Z9RiF","kZ1bXGgihQm+ncggS62/9Li7BMzVkt79hA3MJXE5x29oIiXAuFrsNA=="],["uD6Osjx1ldjHnP/h","RAq13e2Gy8RIQbxZX9xvRapKLqEjOE4l2Jx1L2PaRrhPIP/YKdSS+Q=="],["G31acjA1fpj80/+W","XXM7q2OwGZ5u7yVneqz/FCDe5Q+1GCqDTi5/rZ84ZbWjaA1O+SWPvQ=="],["b8maFIJ3x78ffOIR","0fdTGsnbt6TLRXw8Y4f0JdouqyQKwAimuUCNvwLe7vQaFokNYvTSNQ=="],["e08K9IbT2jJmJNvG","uIy9XPvV5g3Ql1MJnBjWIpYa2jR0HFphTbi0Ejtyfsf7wqXCEv/D9ZtckbLJqxBbDSYs0vlu/yMYOg=="],["BG2cZQXZgWOfdXva","aGQtRAbN1xSNy21U4/ouFIZhwVQAwTwtJ152iEtoAhz5slHY2MYKAVV50mdqsfrazrsS4q4="],["iNfkBf/xodGPNtp1","Pu7rQEvtGpGwDG9XTZe03ZsMv1Sdj63BuLqSKwQfHW5W1JFyvlU1kzvV1SOoSonRfZw4X2Cnn4OqoQ=="]],[["tIJdKMnIgwlupcO2","lTxRG/xa5VnEAjKhAgspXNoN65+ApRb5ei7Y8qPPyA0r8jPSUl05AKEltlrBU7QBzV/CYhQg4UA7wg=="],["Ow31LpJI232D+ynK","gCURqu60aSI7JAaiFHjDgehEJC0ZcIH88NPuLSnFm+s/CyVjxjZ+cUWPE8t9DKuCfaDPPZfHnT2bp6g="],["hrj2sLvLkxZMc3q7","OwW8Wfsxk6+kiP6NhswU5wTsjrsraNPT36DXwQSZD1JIhAag+X1xa+aJ3TJiIHreHa57x89URuwkKvI="],["3tR46fF/4ObZugZ9","DeZlZ5U95QGhpHat2jSCGPmG1WQpWtqn44HqOuV6d0fRiQJE4MgNYajbRIiXJw+4hZKeNQDROFjEIa0="],["0MYFJOFUk+eU8Ii1","Y9zEQnQh/15LIO9IO7hot9GA4NPfrH+bbL4PHNzrF0nA1/1zsNbmRRnmBZHKWJ53e9tK4tgPG2OVFg=="],["1OwUVqMGP26qUT9p","CA4D5nv/+W9Ej2jAeZrEfnXTDYEnm6xuIscCy8/p0Rbyi3h4v85OaLStOQ4+IUdCA1kk8j6P9ZebmQ=="],["wNj3OZlRjYATUIlD","lTIDlYlyRBPNEuTkXL3IkxQW6B5hBFrEHNDb78EZOaBqVeMsKl1p7QcysByPktE9a4tpWRla7pqv4Q=="],["d/okq8poP6xl7Sy2","tupVMguKPmFwM83D5X1rS/V8GZAgEwBP5jCXmWH5Rc1Moxvjy0YV/kHfQ87+/XO0uLBJTjgKa/joL/0="]]],"open":[["XkMmOJP1FSM+SYiT","5/vALeoaLzKDsTYWjCft5mvfbgBjzg7tLjg66pBG4ontOdS4wtjEXEtYfVJJmkCgz/nEDh8FAjxMeS6sW7oa+6D5S/1r"],["xXVHnwBHNXvBR855","bH0dbOIdP52CUR48vPo6sO75WLohQ+ZIlbI9qnX/kft+ILVo2TmpHK+pEkPLtjbYjEs5HCcqWSQQrZBovJ761kkbSo6FX1/X7CA0twtC5dz7dEL/0EV3P2jTV4E8ZNHkgon8IXF/3Lbh/+c="],["KqWckuRdwo3TFQKs","TQPQavXiTFgoyJ2DJGRzTD08yE9V96FRcJrohyDsCmhTfuAI4gnLrOnk77aTO1y1EzWCwih6AQ6KWKETOh24YvQeAP9trLk8"]],"cage":["MIPXe4JQJhzj5D91","oovQb8cyjJ+ITQ+D+8/3xCFce8TPmfI7/4saOeazgv4gWYUhklSsDhVZbTOZO/i/uDKdPrfKxR2TJwj3UfUaVOe79cBqPeh2es+FFh7fjJERaVch9anb1uALkPlGE5/aJL0ej6GG+50MdjuR9DbzAY4Ce43OH+BRwz4mTrOCrYtdXkqXN+Dqrk4AN+067ZCswepftV1Vwt2EVk03uGBhuVsGROGA4wQ3UymjsQRi2+fKJZc70RWU3ajkG9VjzCt1QwtzO8pqnPp2MQJtSR6ADAWEnGUxOAqOeSW4L/N2CYYmc7rJZnnAlKbw94mZSH6S/+nYlk2VT2Iuz+bf+D0V25nlMe6MY1mLJ2qfHVATRVF9hOSaNhxcc8QbBEx6/TyXdWVPjGSlS6kOCCy+KRE35btyizquAWygjk6LF9nY7DxDoTX/CcoM3uCdf3AnJcdmXB89jTliwOInbFSyxUzhgcBFc5IldZOM6M9cDO8WuV9hbig5jZcbGwo74msO6XgVkQrXB71B2kt8BaxtdMIm24oEFV86/OHTMkN3jfVyQsf1hW6kqXAJ5xByhIWgrHXy4/qPKV+91BqNuOApdQDAMv5YPv7LBzloIaWUm6LrDJzmOe4JyzvRua5Ipq16p9rqFA28V1ohnnDjI9HTMNeZ0frSvErVAqzMWDzb78Gj1NeYxMhLxTYRaXUy4YREltc7FY5JtLCim64oI4019h23br59kUDY9gUqtyj6hcSeqoc68OMwAD2yBW+14VkS5Sme9mgrzWqGG4w+Y33fFW9nqNHSTkwKCd+QE/5vHNMSFrzbjLy53SatY8aZSJKxDjCLrQ=="],"end":["quny0wjN9BanE9Ox","TZRPNWU7B/LJ0VP+6xVx9rQCckbW/8Pj1HoYukCeFZvAn6tuI00sqayeA2+54JL0MOKUOl4QDSvC1qd0bwq8rRGog2PKU8OPiZh70Bo2KMjy7duMTy0vIcGbdgnEoPTHb5/aLzQJAgnhn44tQlgo7txgGt/ELOcH1x2My3ymPFbkcZNQKZxNuVgyGzs="]};
+const $=s=>document.querySelector(s), still=matchMedia('(prefers-reduced-motion:reduce)').matches, wait=ms=>new Promise(r=>setTimeout(r,ms));
+const el=(t,o={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(o))a in e&&a!=='list'?e[a]=v:e.setAttribute(a,v);e.append(...k);return e};
+console.log('%cNothing under the anvil, Winston. The film is encrypted; your three answers are the key.','color:#ff9a4d;font:14px monospace');
+/* ---- what he has opened so far stays open on this device */
+const KEEP='marker-1', qs=new URLSearchParams(location.search);
+let mine={k:[null,null,null],name:null};
+try{if(qs.has('reset'))localStorage.removeItem(KEEP);const s=JSON.parse(localStorage.getItem(KEEP));if(s&&s.k)mine=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEEP,JSON.stringify(mine))}catch(e){}};
+/* ---- the locks: an answer is stretched into a key, and the key either opens a small box or it doesn't */
+const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), b64=u=>btoa(String.fromCharCode(...u)), dec=new TextDecoder, enc=new TextEncoder;
+const norm=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^(it means|it s|its|it is|that s|i think|maybe)\s+/,'').replace(/^(the|a|an)\s+/,'');
+const box=async(raw,[iv,ct])=>{const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(iv)},k,un(ct)))};
+const read=async(raw,b)=>JSON.parse(dec.decode(await box(raw,b)));
+const stretch=async(i,s)=>new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un(V.salt[i]),iterations:V.rounds},await crypto.subtle.importKey('raw',enc.encode(norm(s)),'PBKDF2',false,['deriveBits']),256));
+async function attempt(i,s){const d=await stretch(i,s);for(const w of V.wraps[i])try{return{key:await box(d,w)}}catch(e){}for(const w of V.nudges[i])try{return{say:dec.decode(await box(d,w))}}catch(e){}return{}}
+const master=async()=>{const all=new Uint8Array(96);mine.k.forEach((k,i)=>all.set(un(k),i*32));return new Uint8Array(await crypto.subtle.digest('SHA-256',all))};
+/* ---- the seal */
+const cv=$('#seal canvas'), g=cv.getContext('2d'), P=['base','g1','g2','g3','g4'].map(n=>{const i=new Image;i.src=n+'.webp';return i});
+const S={lit:[0,0,0],want:[0,0,0],rim:0,gap:0,jolt:0,heat:0,slit:0,dark:0}; let run=0,last=0;
+const ok=i=>i.complete&&i.naturalWidth, fit=()=>{const n=Math.max(320,Math.min(1500,Math.round(cv.clientWidth*Math.min(3,devicePixelRatio||1))));if(n!==cv.width){cv.width=cv.height=n;draw(performance.now())}};
+function draw(t){
+ const N=cv.width; g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-over'; g.globalAlpha=1; g.fillStyle='#000'; g.fillRect(0,0,N,N);
+ const br=still?1:.93+.05*Math.sin(t/900)+.02*Math.sin(t/233), j=S.jolt*Math.sin(t/22)*N*.004;
+ for(const side of[-1,1]){
+  g.save(); const x=side*(S.gap*N+Math.abs(S.jolt)*N*.0035)+j; g.beginPath(); side<0?g.rect(-N,0,N*1.5+x,N):g.rect(N/2+x,0,N*1.5,N); g.clip(); g.translate(x,0);
+  g.globalAlpha=1-S.dark; if(ok(P[0]))g.drawImage(P[0],0,0,N,N); g.globalCompositeOperation='screen';
+  for(let i=0;i<3;i++){const a=S.lit[i]*br*(1+S.heat*.35);if(a>.004&&ok(P[i+1])){g.globalAlpha=Math.min(1,a)*(1-S.dark);g.drawImage(P[i+1],0,0,N,N);if(S.heat>.05){g.globalAlpha=S.heat*.55*S.lit[i]*(1-S.dark);g.drawImage(P[i+1],0,0,N,N)}}}
+  if(S.rim>0&&ok(P[4])){g.globalAlpha=1-S.dark;g.beginPath();g.moveTo(N/2,N/2);g.arc(N/2,N/2,N,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,S.rim));g.closePath();g.clip();g.drawImage(P[4],0,0,N,N)}
+  g.restore()}
+ if(S.slit>0){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=S.slit*(1-S.dark);const w=N*(.004+S.gap*2),L=g.createLinearGradient(0,N*.05,0,N*.95);L.addColorStop(0,'rgba(255,120,30,0)');L.addColorStop(.2,'#ffb066');L.addColorStop(.5,'#fff1da');L.addColorStop(.8,'#ffb066');L.addColorStop(1,'rgba(255,120,30,0)');g.fillStyle=L;g.shadowColor='#ff8a30';g.shadowBlur=N*.05;g.fillRect(N/2-w/2,N*.05,w,N*.9);g.restore()}
+}
+function tick(t){
+ const d=Math.min(120,t-(tick.p||t-16)); tick.p=t; let busy=false;
+ for(let i=0;i<3;i++)if(Math.abs(S.want[i]-S.lit[i])>.002){S.lit[i]+=(S.want[i]-S.lit[i])*(1-Math.exp(-d/650));busy=true}
+ if(S.jolt>.01){S.jolt*=Math.exp(-d/95);busy=true}else S.jolt=0;
+ if(hold.on||hold.busy)busy=true;
+ if(busy||t-last>62){last=t;draw(t)}
+ run=(busy||(!still&&S.lit.some(v=>v>.01)))&&!document.hidden?requestAnimationFrame(tick):0;
+}
+const wake=()=>{if(!run&&!document.hidden){last=0;tick.p=0;run=requestAnimationFrame(tick)}};
+document.addEventListener('visibilitychange',wake); addEventListener('resize',fit); P.forEach(i=>i.onload=()=>{draw(performance.now());wake()});
+/* ---- the hammer, once for every lock */
+let ac,hit; const tap=()=>{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();fetch('strike.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).then(b=>hit=b).catch(()=>{})}if(ac.state==='suspended')ac.resume()};
+const strike=(v=1,r=1)=>{if(!hit||!ac)return;const s=ac.createBufferSource(),q=ac.createGain();s.buffer=hit;s.playbackRate.value=r;q.gain.value=v;s.connect(q).connect(ac.destination);s.start()};
+addEventListener('pointerdown',tap,{passive:true}); addEventListener('keydown',tap);
+/* ---- words that type themselves, as in the video */
+async function type(e,s,ms=34){
+ if(still){e.textContent=s;return} e.textContent='';e.setAttribute('aria-busy','true');e.classList.add('cur'); ms=Math.min(ms,2600/s.length);
+ let t=0;const at=[...s].map(c=>(t+=ms*(c===' '?1.4:/[.,:]/.test(c)?4:.75+Math.random()*.5))),t0=performance.now();                 /* by the clock, so a slow phone doesn't fall behind */
+ for(let n=0;n<s.length;){await new Promise(r=>setTimeout(r,16));const u=performance.now()-t0;let k=n;while(k<s.length&&at[k]<=u)k++;if(k>n){n=k;e.textContent=s.slice(0,n)}}
+ await wait(240);e.classList.remove('cur');e.removeAttribute('aria-busy')}
+async function lines(host,L,ms=17){for(const s of L){const p=el('p');host.append(p);await type(p,s,ms)}}
+/* ---- one lock */
+const locks=[];
+function lock(i){
+ const t=T.locks[i], id='a'+i, h=el('h2',{textContent:t.title}), body=el('div'), sec=el('section',{},h,body); $('#locks').append(sec);
+ const L=locks[i]={sec,body,async open(quick){S.want[i]=1;if(quick)S.lit[i]=1;wake();sec.classList.add('open');const k=un(mine.k[i]),o=await read(k,V.open[i]);body.replaceChildren();if(quick)body.append(el('p',{textContent:o}));else{strike(1,1+.03*(i-1));navigator.vibrate?.(70);await lines(body,[o])}check()}};
+ const hinter=(host,H,after)=>{let n=0;const ul=el('ul',{className:'hints'}),b=el('button',{type:'button',className:'quiet',textContent:'Give me a hint'});b.onclick=()=>{ul.append(el('li',{textContent:H[n++]}));b.textContent='Another hint';if(n===H.length){b.remove();after?.()}};host.append(ul,b)};
+ function ask(){
+  const inp=el('input',{id,name:id,type:'text',autocomplete:'off',autocapitalize:'off',spellcheck:false,enterKeyHint:'go'}); inp.setAttribute('autocorrect','off');
+  const go=el('button',{className:'go',type:'submit',textContent:'Answer'}), say=el('p',{className:'say'}); say.setAttribute('role','status'); let wrong=0;
+  const f=el('form',{},el('label',{htmlFor:id,textContent:t.ask}),inp,go);
+  f.onsubmit=async e=>{e.preventDefault();if(!norm(inp.value)||go.disabled)return;go.disabled=true;say.textContent='\u2026';
+   let r={};try{r=await attempt(i,inp.value)}catch(e){r={say:'This browser can\u2019t open the seal. Try Safari or Chrome.'}}go.disabled=false;
+   if(r.key){inp.blur();if(i===2&&!mine.name){mine.name=b64(r.key);save();strike(.55,1.12);S.want[2]=.42;wake();cage();return}mine.k[i]=b64(r.key);save();L.open();return}
+   S.jolt=1;wake();navigator.vibrate?.([30,40,30]);wrong++;say.textContent=r.say||(wrong<3?['No.','Not that either.'][wrong-1]:'Still shut. There\u2019s a hint below if you want one.');inp.select()};
+  body.append(el('p',{textContent:t.riddle}),f,say);hinter(body,t.hints);
+ }
+ async function cage(quick){
+  body.replaceChildren();const k=un(mine.name),c=await read(k,V.cage);if(quick)c.text.forEach(s=>body.append(el('p',{textContent:s})));else await lines(body,c.text);
+  const w=el('span'),sg=el('p',{className:'signal'},el('i'),w);sg.setAttribute('role','status');body.append(sg);let shut=false;
+  const done=async()=>{if(shut)return;shut=true;sg.classList.add('gone');w.textContent='Nothing reaches it.';await wait(still?0:1500);mine.k[2]=mine.name;save();L.open()};
+  const see=()=>{const on=navigator.onLine;if(!shut){w.textContent=on?'Something still reaches it.':'Nothing reaches it.';sg.classList.toggle('gone',!on)}if(!on)done()};
+  addEventListener('offline',see);addEventListener('online',see);const iv=setInterval(()=>shut?clearInterval(iv):see(),1000);see();
+  hinter(body,c.hints,()=>{const b=el('button',{type:'button',className:'quiet',textContent:'Nothing reaches me, and it\u2019s still shut'});b.onclick=done;body.append(b)});
+ }
+ L.start=()=>{if(mine.k[i])L.open(true);else if(i===2&&mine.name){S.want[2]=.42;wake();cage(true)}else ask()};
+}
+/* ---- the film: fetched in encrypted pieces, opened piece by piece, put together here */
+const film={got:0,all:0,url:null,job:null,none:false};
+async function fetchFilm(){
+ const m=await(await fetch('film/m.json',{cache:'no-cache'})).json(), v=document.createElement('video'), pick=m.v.find(q=>v.canPlayType(q.type)==='probably')||m.v.find(q=>v.canPlayType(q.type))||m.v[m.v.length-1];
+ film.all=pick.bytes; const key=await crypto.subtle.importKey('raw',await master(),'AES-GCM',false,['decrypt']), out=new Array(pick.n); let next=0;
+ const worker=async()=>{while(next<pick.n){const n=next++;for(let tries=0;;tries++)try{const r=await fetch('film/'+pick.id+String(n).padStart(3,'0'));if(!r.ok)throw r.status;let c=new Uint8Array(await r.arrayBuffer());const iv=new Uint8Array(12);iv.set(un(pick.iv));new DataView(iv.buffer).setUint32(8,n);out[n]=new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv},key,c)]);film.got+=c.length;c=null;break}catch(e){if(tries>6)throw e;await wait(900*(tries+1))}}};
+ await Promise.all([worker(),worker(),worker()]); film.url=URL.createObjectURL(new Blob(out,{type:'video/mp4'}));
+}
+const getFilm=()=>film.job||(film.job=fetchFilm().catch(e=>{film.job=null;film.got=0;film.err=e;throw e}));
+/* ---- thumb on the seal */
+const seal=$('#seal'), rd=$('#ready'), hold={on:false,busy:false,full:false,t:0};
+function check(){
+ if(!mine.k.every(Boolean)||hold.armed)return; hold.armed=true; $('.text').prepend(rd); $('#hello').hidden=$('#intro').hidden=true; rd.hidden=false; scrollTo({top:0,behavior:still?'auto':'smooth'}); seal.disabled=false; seal.classList.add('ready'); seal.setAttribute('aria-label','The seal. Press and hold to open it.');
+ if(navigator.onLine)getFilm().catch(()=>{}); addEventListener('online',()=>getFilm().catch(()=>{}));
+ type(rd,T.ready,20);
+}
+const HOLD=2600;
+function press(e){
+ if(!hold.armed||hold.busy||hold.full)return; e.preventDefault?.(); if(e.pointerId!==undefined)try{seal.setPointerCapture(e.pointerId)}catch(x){} hold.on=true; const t0=performance.now(); let buzz=0; wake();
+ const step=async()=>{if(!hold.on)return; const u=(performance.now()-t0)/HOLD, need=film.url?1:film.all?.25+.73*film.got/film.all:.22; S.rim=Math.min(u,need); S.heat=Math.min(1,u*.9)*(.8+.2*Math.sin(u*40)); if(u*6>buzz){buzz++;navigator.vibrate?.(12)}
+  if(u>=1&&!film.url){hold.on=false;hold.busy=true;loading();return}
+  if(u>=1){hold.on=false;hold.full=true;S.rim=1;S.heat=1;S.slit=.6;S.gap=.006;strike(1,.94);navigator.vibrate?.(120);rd.textContent='Let go.';return}
+  requestAnimationFrame(step)}; step();
+}
+async function loading(){                                                    /* he has held it, but the film is still on its way */
+ const n=el('span');rd.replaceChildren('It\u2019s opening. You can let go. ',n);
+ const show=setInterval(()=>{S.rim=film.all?.25+.73*film.got/film.all:.22;n.textContent=film.all?Math.floor(100*film.got/film.all)+' %':'';wake()},250);
+ try{await getFilm();S.rim=1;S.heat=.8;hold.full=true;strike(1,.94);S.slit=.6;S.gap=.006;rd.textContent='Now touch it once more.'}
+ catch(e){S.rim=S.heat=0;rd.textContent=navigator.onLine?'The film isn\u2019t here yet. Come back a little later and hold it again.':'You\u2019re still in the cage. Go back online, then hold it again.'}
+ clearInterval(show);hold.busy=false;wake();
+}
+function release(e){
+ if(hold.full){e.preventDefault?.();hold.full=false;play();return}
+ if(!hold.on)return; hold.on=false; const r=S.rim,h=S.heat,t0=performance.now(); const back=()=>{const u=(performance.now()-t0)/450;if(hold.on)return;S.rim=r*Math.max(0,1-u);S.heat=h*Math.max(0,1-u);draw(performance.now());if(u<1)requestAnimationFrame(back)};back();
+}
+const finger=e=>e.pointerType==='touch'&&'ontouchend'in window;                /* a finger lifts with touchend: that is the moment browsers accept for sound and full screen */
+seal.addEventListener('pointerdown',press);seal.addEventListener('pointerup',e=>{if(!finger(e))release(e)});seal.addEventListener('touchend',release,{passive:false});
+seal.addEventListener('pointercancel',()=>{if(hold.full)rd.textContent='Now touch it once more.';else release({})});
+seal.addEventListener('contextmenu',e=>e.preventDefault());seal.addEventListener('touchstart',e=>{if(hold.armed||hold.full)e.preventDefault()},{passive:false});
+seal.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){if(hold.full)return;press(e)}else if(e.key===' '||e.key==='Enter')e.preventDefault()});seal.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')release(e)});
+function play(){                                                             /* runs inside his touch, so the browser lets the sound through */
+ const host=$('#film'), v=el('video',{src:film.url,controls:true,preload:'auto'}), phone=/iPhone|iPod/.test(navigator.userAgent); if(!phone){v.playsInline=true;v.setAttribute('playsinline','')} host.replaceChildren(v);host.hidden=false; const p=v.play();
+ if(!phone)(host.requestFullscreen||host.webkitRequestFullscreen||(()=>{})).call(host)?.catch?.(()=>{}); p?.catch?.(()=>{});
+ const t0=performance.now();const part=()=>{const u=Math.min(1,(performance.now()-t0)/700);S.gap=.006+.42*u*u*u;S.slit=1-u*.5;S.dark=Math.max(0,(u-.5)*2);draw(performance.now());if(u<1)requestAnimationFrame(part);else host.classList.add('on')};still?host.classList.add('on'):part();
+ const out=()=>{if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});try{v.webkitExitFullscreen?.()}catch(e){}host.classList.remove('on');setTimeout(()=>{host.hidden=true},still?0:700);S.gap=S.slit=S.dark=0;S.rim=1;S.heat=0;wake();finale()};
+ v.addEventListener('ended',out);if(phone)v.addEventListener('webkitendfullscreen',()=>{if(!v.ended&&v.currentTime<v.duration-3){host.hidden=true;host.classList.remove('on');S.gap=S.slit=S.dark=0;S.rim=1;wake();again()}});
+}
+const again=()=>{if($('#again'))return;const b=el('button',{id:'again',type:'button',className:'go',textContent:'Watch it again'});b.onclick=play;$('.text').append(b)};
+let over=false;
+async function finale(){if(over)return;over=true;$('#locks').hidden=true;$('#intro').hidden=true;$('#hello').hidden=true;rd.hidden=true;const e=$('#end');e.hidden=false;scrollTo({top:0});const L=await read(await master(),V.end);await lines(e,L,30);again()}
+/* ---- the door */
+(async()=>{
+ const h=new Date().getHours(), hi=h>=5&&h<12?'Good morning':h>=12&&h<18?'Good afternoon':'Good evening', been=mine.k.some(Boolean)||mine.name;
+ fit(); [0,1,2].forEach(lock); const L=$('#locks'); L.style.visibility='hidden'; $('#hello').textContent='';
+ if(been){$('#hello').textContent=hi+', '+T.name+'.';$('#hello').classList.remove('cur');T.intro.forEach(s=>$('#intro').append(el('p',{textContent:s})))}
+ else{await wait(still?0:900);await type($('#hello'),hi+', '+T.name+'.',62);await wait(still?0:350);await lines($('#intro'),T.intro,22)}
+ locks.forEach(l=>l.start()); L.style.visibility=''; draw(performance.now()); wake();
+ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>
