@@ -1,5 +1,5 @@
 /* keeps the page itself at hand, so that it still opens where nothing can reach it; with a connection it always asks for the newest one */
-const C='marker-15', A=['./','base.webp','n.webp','g1.webp','g2.webp','g3.webp','g4.webp','strike.mp3','keys.mp3'];
+const C='marker-16', A=['./','base.webp','n.webp','g1.webp','g2.webp','g3.webp','g4.webp','strike.mp3','keys.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C&&!n.startsWith('film-')).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 
